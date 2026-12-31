@@ -480,3 +480,13 @@ export const quranProgress = pgTable("quran_progress", {
   mention: text("mention").notNull(),
   recordedBy: text("recorded_by").notNull(),
 });
+
+export const learnerNotes = pgTable("learner_notes", {
+  id: serial("id").primaryKey(),
+  learnerId: integer("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
+  date: text("date").notNull(),
+  category: text("category").notNull(), // MALADIE | MANQUEMENT | PROGRES | REMARQUE
+  content: text("content").notNull(),
+  visibleToParent: boolean("visible_to_parent").notNull().default(false),
+  recordedBy: text("recorded_by").notNull(),
+});

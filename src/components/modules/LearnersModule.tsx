@@ -2,6 +2,7 @@
 
 import { generateCards } from "@/lib/cards";
 import SuiviModal from "./SuiviModal";
+import FicheEleve from "./FicheEleve";
 import { apiFetch, isStandalone } from "@/lib/transport";
 
 import React, { useState, useMemo } from "react";
@@ -1191,129 +1192,15 @@ export default function LearnersModule({
         </div>
       )}
 
-      {/* Modal Consultation Fiche Individuelle Détaillée */}
       {detailLearner && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full my-8 overflow-hidden">
-            <div className="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between">
-              <div>
-                <div className="text-xs text-amber-300 font-mono">
-                  {detailLearner.matricule}
-                </div>
-                <h3 className="text-lg font-bold">
-                  {detailLearner.lastName.toUpperCase()} {detailLearner.firstName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDetailLearner(null)}
-                className="p-1.5 rounded-lg hover:bg-white/10"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 max-h-[78vh] overflow-y-auto space-y-5 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Naissance & Nationalité
-                  </span>
-                  <strong>
-                    {detailLearner.birthDate} à {detailLearner.birthPlace} (
-                    {detailLearner.nationality})
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Formation & Statut
-                  </span>
-                  <strong>
-                    {formationMap.get(detailLearner.formationId)?.name} —{" "}
-                    {detailLearner.status}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Parent / Tuteur
-                  </span>
-                  <strong>
-                    {detailLearner.guardianName} ({detailLearner.guardianPhone})
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Contact d&apos;Urgence
-                  </span>
-                  <strong>
-                    {detailLearner.emergencyContactName} (
-                    {detailLearner.emergencyContactPhone})
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Niveau Quran & Antécédents
-                  </span>
-                  <strong>
-                    {detailLearner.quranLevel} |{" "}
-                    {detailLearner.previousSchooling || "N/R"}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 block">
-                    Notes administratives
-                  </span>
-                  <span>
-                    {detailLearner.administrativeNotes || "Aucune note particulière"}
-                  </span>
-                </div>
-              </div>
-
-              {/* Résumé assiduité & évaluations */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl border border-slate-200">
-                  <h4 className="text-xs font-bold uppercase text-emerald-800 mb-2">
-                    Historique des Présences
-                  </h4>
-                  {(() => {
-                    const recs = learnerAttendance.filter(
-                      (a) => a.learnerId === detailLearner.id
-                    );
-                    const pres = recs.filter((r) => r.status === "PRESENT").length;
-                    const abs = recs.filter((r) => r.status === "ABSENT").length;
-                    const ret = recs.filter((r) => r.status === "RETARD").length;
-                    return (
-                      <p className="text-xs text-slate-700">
-                        <strong>{pres}</strong> présence(s),{" "}
-                        <strong>{ret}</strong> retard(s),{" "}
-                        <strong className="text-rose-700">{abs}</strong> absence(s)
-                      </p>
-                    );
-                  })()}
-                </div>
-                <div className="p-4 rounded-xl border border-slate-200">
-                  <h4 className="text-xs font-bold uppercase text-emerald-800 mb-2">
-                    Évaluations ({evaluations.filter((e) => e.learnerId === detailLearner.id).length})
-                  </h4>
-                  <div className="space-y-1 max-h-24 overflow-y-auto">
-                    {evaluations
-                      .filter((e) => e.learnerId === detailLearner.id)
-                      .map((ev) => (
-                        <div
-                          key={ev.id}
-                          className="text-xs flex justify-between text-slate-700"
-                        >
-                          <span className="truncate pr-2">{ev.title}</span>
-                          <strong>
-                            {ev.score}/{ev.maxScore}
-                          </strong>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-slate-200">
+        <FicheEleve
+          data={data}
+          learner={detailLearner}
+          notify={notify}
+          onClose={() => setDetailLearner(null)}
+          onCoran={() => setSuivi(detailLearner)}
+          actions={
+            <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() =>
@@ -1377,9 +1264,8 @@ export default function LearnersModule({
                   Télécharger Fiche PDF
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {/* Confirmation avant suppression définitive */}
