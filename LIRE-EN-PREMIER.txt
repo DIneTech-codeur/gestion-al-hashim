@@ -1,0 +1,80 @@
+AL-HASHIM MANAGEMENT  |  Djougou, Bénin
+Atelier d’Apprentissage du Quran et des Métiers
+==============================================================
+
+Vous avez reçu le projet source complet et une démonstration autonome.
+Ce dossier n’est pas une sauvegarde des dossiers, des comptes ou des
+paiements de l’établissement. Gardez-le dans un emplacement privé.
+
+1. POUR ESSAYER SUR TÉLÉPHONE OU ORDINATEUR
+
+Extrayez tout le ZIP. Dans le dossier public, ouvrez le fichier :
+
+    al-hashim-essai.html
+
+Utilisez un navigateur récent avec JavaScript et WebAssembly. Sur Android,
+ouvrez le fichier extrait avec Chrome plutôt que dans l’aperçu du ZIP. Si
+votre téléphone interdit les fichiers locaux, utilisez le lien de démo
+donné dans README-DEPLOIEMENT.md. Sélectionnez Administrateur pour explorer
+l’ensemble des modules. Aucun mot de passe de gestion n’est nécessaire.
+
+La démo utilise uniquement des exemples et le stockage du navigateur.
+Elle n’est pas synchronisée avec l’application serveur. N’y entrez jamais
+d’informations réelles. Pour récupérer vos propres essais, ouvrez la démo
+DANS LE NAVIGATEUR D’ORIGINE puis Administrateur > Paramètres & Sécurité >
+Sauvegardes & Démo > Télécharger la sauvegarde (.JSON). Il s’agit d’un
+export de données, pas d’un import automatique dans PostgreSQL.
+
+2. POUR INSTALLER L’APPLICATION DE GESTION PRIVÉE
+
+L’application complète nécessite un ordinateur ou un serveur. Un téléphone
+peut s’y connecter par navigateur une fois l’hébergement configuré. Un ZIP
+ne crée pas à lui seul de serveur et ne constitue pas un APK Android.
+
+Les commandes suivantes se lancent dans le dossier contenant package.json.
+Commencez par vérifier les fichiers avant toute modification (Node.js 22) :
+
+    node outils/verifier.mjs
+
+Pour une première installation locale avec Docker Desktop (Compose V2) et
+Node.js 22, remplacez l’adresse d’exemple par l’e-mail du responsable :
+
+    node outils/configurer.mjs --docker direction@example.org
+    docker compose up -d --build
+    docker compose ps
+
+Une fois les deux services prêts, ouvrez http://127.0.0.1:3000 sur CET
+ordinateur. Identifiant : admin. Le mot de passe initial est la valeur de
+ALHASHIM_ADMIN_PASSWORD dans le fichier caché .env qui vient d’être créé.
+Ce mot de passe est propre à votre installation. Ce n’est ni le code du
+ZIP ni un mot de passe de démonstration. Changez-le dès la première
+connexion. Gardez le fichier .env confidentiel. Ne publiez pas le dossier.
+
+Sans Docker ou pour héberger le centre en ligne, consultez le fichier
+README-DEPLOIEMENT.md. La première installation et la reconstruction des
+dépendances exigent Internet. La démo HTML est prête à ouvrir hors ligne.
+
+3. REPÈRES POUR LA DIRECTION ET LE DÉVELOPPEUR
+
+    src/app/            Pages, styles, icône et routes API Next.js
+    src/components/     Navigation, portail et modules métier
+    src/lib/            Authentification, rôles, calculs, catalogue, PDF
+    src/db/             Connexion PostgreSQL et définition des 23 tables
+    database/           Structure SQL vide et rôle applicatif pour Docker
+    public/             Illustration et démo autonome complète
+    portable/           Sources, construction et tests de la démo
+    tests/              Scénarios de paiement de la scolarité
+    outils/             Configuration, archivage et contrôle d’intégrité
+    package*.json       Dépendances et versions verrouillées pour npm ci
+    SHA256SUMS          Empreintes des fichiers du projet
+
+Il s’agit de la version réalisée, pas des idées de fonctionnalités futures.
+La base privée commence avec six formations, les tarifs initiaux et un seul
+compte administrateur. Les enregistrements de démonstration ne sont pas
+les dossiers du centre. Les paramètres privés, mots de passe, sessions,
+sauvegardes personnelles et caches de compilation ne sont pas livrés.
+
+Avant d’utiliser des données personnelles : valider chaque rôle avec des
+données fictives, activer HTTPS, configurer les sauvegardes régulières de
+PostgreSQL, tester une restauration et limiter les accès aux personnes
+habilitées. Conservez également une copie du ZIP sur un second support.

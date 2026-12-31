@@ -1,0 +1,41 @@
+name: al-hashim-management
+services:
+  db:
+    image: postgres:15-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alhashim
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Préparez le fichier .env avec outils/configurer.mjs --docker}
+      ALHASHIM_DB_PASSWORD: ${ALHASHIM_DB_PASSWORD:?Mot de passe du rôle applicatif manquant}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/initial.sql:/docker-entrypoint-initdb.d/01-structure.sql:ro
+      - ./database/role-docker.sql:/docker-entrypoint-initdb.d/02-compte.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "alhashim"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+  web:
+    build: .
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgresql://alhashim_web:${ALHASHIM_DB_PASSWORD:?Mot de passe applicatif manquant}@db:5432/alhashim
+      SESSION_SECRET: ${SESSION_SECRET:?Clé de session manquante}
+      ALHASHIM_ADMIN_EMAIL: ${ALHASHIM_ADMIN_EMAIL:-}
+      ALHASHIM_ADMIN_PASSWORD: ${ALHASHIM_ADMIN_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+volumes:
+  pgdata:
