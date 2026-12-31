@@ -491,3 +491,9 @@ export const learnerNotes = pgTable("learner_notes", {
   visibleToParent: boolean("visible_to_parent").notNull().default(false),
   recordedBy: text("recorded_by").notNull(),
 });
+
+export const parentAccounts = pgTable("parent_accounts", {
+  id: serial("id").primaryKey(),
+  phone: text("phone").notNull().unique(),
+  pinHash: text("pin_hash").notNull(),
+});

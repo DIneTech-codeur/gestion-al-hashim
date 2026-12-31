@@ -429,4 +429,9 @@ CREATE TABLE IF NOT EXISTS "learner_notes" (
 );
 ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "pin_hash" text;
 CREATE UNIQUE INDEX IF NOT EXISTS "users_pin_hash_unique" ON "users" ("pin_hash");
+CREATE TABLE IF NOT EXISTS "parent_accounts" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "phone" text NOT NULL UNIQUE,
+  "pin_hash" text NOT NULL
+);
 COMMIT;

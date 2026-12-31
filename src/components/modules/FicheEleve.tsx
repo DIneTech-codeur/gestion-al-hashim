@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { apiFetch } from "@/lib/transport";
+import CodeParent from "./CodeParent";
 import { CATEGORIES, frDate, generateBilan, NoteRow } from "@/lib/bilan";
 import type { BootstrapPayload, Learner } from "@/lib/types";
 
@@ -94,6 +95,7 @@ export default function FicheEleve({ data, learner: l, notify, onClose, onCoran,
                   <div key={k} className="py-2"><dt className="text-xs text-slate-500">{k}</dt><dd className="font-semibold">{v}</dd></div>
                 ))}
               </dl>
+              {(role === "ADMIN" || role === "SECRETARIAT") && <CodeParent learnerId={l.id} phone={l.guardianPhone} notify={notify} />}
               {actions}
             </>
           )}

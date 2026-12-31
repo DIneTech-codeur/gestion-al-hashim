@@ -70,6 +70,7 @@ export default function LoginScreen({ onLoginSuccess, connectionError }: {
       </>}
       <button type="submit" className="login-submit" disabled={loading}>{loading ? "Connexion…" : "Se connecter"}<ArrowRight size={19}/></button>
     </form>
+    <a href="/parent" className="block mt-3 text-center text-sm underline">Vous êtes parent ? Cliquez ici</a>
     <button type="button" onClick={() => { setAdmin(!admin); setError(""); setPin(""); }} className="w-full mt-3 text-sm underline cursor-pointer">{admin ? "Connexion avec un PIN" : "Connexion administrateur"}</button>
   </Portal>;
 }
