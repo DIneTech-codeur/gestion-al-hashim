@@ -13,6 +13,9 @@ export default function LoginScreen({ onLoginSuccess, connectionError }: {
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(false);
 
+  const [admin, setAdmin] = useState(false);
+  const [pin, setPin] = useState("");
+
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (loading) return;
@@ -20,10 +23,10 @@ export default function LoginScreen({ onLoginSuccess, connectionError }: {
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch("/api/auth/login", {
+      const res = await apiFetch(admin ? "/api/auth/login" : "/api/auth/pin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: fields.get("username"), password: fields.get("password") }),
+        body: JSON.stringify(admin ? { username: fields.get("username"), password: fields.get("password") } : { pin }),
       });
       const result = await res.json();
       if (!res.ok) {
@@ -43,6 +46,14 @@ export default function LoginScreen({ onLoginSuccess, connectionError }: {
     <p className="subtext">Connectez-vous à votre espace de gestion.</p>
     {(error || connectionError) && <p className="access-error" role="alert">{error || connectionError}</p>}
     <form onSubmit={login} method="post">
+      {!admin && <>
+        <label htmlFor="login-pin" className="field-label">Votre PIN à 6 chiffres</label>
+        <div className="login-field">
+          <LockKeyhole size={19}/>
+          <input id="login-pin" type="password" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+        </div>
+      </>}
+      {admin && <>
       <label htmlFor="login-id" className="field-label">Identifiant ou e-mail</label>
       <div className="login-field">
         <UserRound size={19} />
@@ -56,7 +67,9 @@ export default function LoginScreen({ onLoginSuccess, connectionError }: {
           {visible ? <EyeOff size={19}/> : <Eye size={19}/>}
         </button>
       </div>
+      </>}
       <button type="submit" className="login-submit" disabled={loading}>{loading ? "Connexion…" : "Se connecter"}<ArrowRight size={19}/></button>
     </form>
+    <button type="button" onClick={() => { setAdmin(!admin); setError(""); setPin(""); }} className="w-full mt-3 text-sm underline cursor-pointer">{admin ? "Connexion avec un PIN" : "Connexion administrateur"}</button>
   </Portal>;
 }

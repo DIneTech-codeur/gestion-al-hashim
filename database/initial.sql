@@ -427,4 +427,6 @@ CREATE TABLE IF NOT EXISTS "learner_notes" (
   "visible_to_parent" boolean NOT NULL DEFAULT false,
   "recorded_by" text NOT NULL
 );
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "pin_hash" text;
+CREATE UNIQUE INDEX IF NOT EXISTS "users_pin_hash_unique" ON "users" ("pin_hash");
 COMMIT;

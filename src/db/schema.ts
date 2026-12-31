@@ -80,6 +80,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  pinHash: text("pin_hash").unique(),
   fullName: text("full_name").notNull(),
   phone: text("phone"),
   role: text("role").notNull().default("SECRETARIAT"), // ADMIN | SECRETARIAT | COMPTABLE | ENSEIGNANT

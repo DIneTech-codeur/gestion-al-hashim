@@ -1,5 +1,6 @@
 "use client";
 
+import ComptesPin from "./ComptesPin";
 import { apiFetch, isStandalone } from "@/lib/transport";
 import { ChangePassword, InitialPassword } from "@/components/ui/AccountPassword";
 
@@ -234,16 +235,7 @@ export default function SecurityUsersModule({
       {/* 1. GESTION DES COMPTES & RÔLES */}
       {tab === "USERS" && (
         <div className="space-y-4">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setUserModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold shadow cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4" />
-              Créer un Compte Utilisateur
-            </button>
-          </div>
+          <ComptesPin data={data} notify={notify} onRefresh={onRefresh} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {users.map((u) => (
@@ -283,7 +275,7 @@ export default function SecurityUsersModule({
                       : "Jamais"}
                   </span>
                   <div className="flex gap-2">
-                    <ChangePassword id={u.id} username={u.username} notify={notify} onRefresh={onRefresh}/>
+                    {u.role === "ADMIN" && <ChangePassword id={u.id} username={u.username} notify={notify} onRefresh={onRefresh}/>}
                     {u.id !== data.user.id && (
                       <button
                         type="button"
