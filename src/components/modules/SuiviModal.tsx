@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/transport";
-import { generateBulletin, QuranRow } from "@/lib/bulletin";
+import { QuranRow } from "@/lib/bulletin";
 import type { BootstrapPayload, Learner } from "@/lib/types";
 
 const field = "w-full p-2 rounded-lg border border-slate-300 text-sm";
@@ -11,8 +11,6 @@ export default function SuiviModal({ data, learner, notify, onClose }: { data: B
   const empty = { date: today, type: "NOUVEAU", surah: "", verses: "", hizb: "", mention: "Bien" };
   const [rows, setRows] = useState<QuranRow[] | null>(null);
   const [form, setForm] = useState(empty);
-  const [from, setFrom] = useState(`${data.settings.academicYear.slice(0, 4)}-09-01`);
-  const [to, setTo] = useState(today);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -65,11 +63,6 @@ export default function SuiviModal({ data, learner, notify, onClose }: { data: B
             </li>
           ))}
         </ul>
-        <div className="border-t pt-3 grid grid-cols-2 gap-2">
-          <label className="text-xs font-bold">Du<input type="date" className={field} value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-          <label className="text-xs font-bold">Au<input type="date" className={field} value={to} onChange={(e) => setTo(e.target.value)} /></label>
-        </div>
-        <button type="button" disabled={!rows} onClick={() => generateBulletin(data, learner, rows || [], from, to)} className="w-full py-2 rounded-xl border border-emerald-800 text-emerald-800 text-sm font-bold cursor-pointer">Bulletin PDF</button>
       </div>
     </div>
   );

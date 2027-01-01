@@ -1,11 +1,13 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { average, fr } from "@/lib/subjects";
 
 type Child = {
   id: number; name: string; matricule: string; formation: string; paid: number; due: number;
   payments: { date: string; receipt: string; amount: number }[];
   attendance: { date: string; status: string }[];
   notes: { date: string; category: string; content: string }[];
+  marks: { period: number; subject: string; mark: number }[];
   quran: { date: string; surah: string; verses: string; mention: string }[];
 };
 
@@ -97,6 +99,11 @@ export default function ParentPage() {
               <p className="text-slate-500">{c.formation} - {c.matricule}</p>
               <p className="my-3">Payé : <b>{money(c.paid)}</b><br />Reste à payer : <b>{money(c.due)}</b></p>
               <p className="mb-3">{count("PRESENT")} présence(s), {count("RETARD")} retard(s), {count("ABSENT")} absence(s)</p>
+              {[1, 2, 3].map((p) => {
+                const m = c.marks.filter((x) => x.period === p);
+                const mean = average(m.map((x) => x.mark));
+                return mean === null ? null : <Block key={p} title={`Bulletin trimestre ${p} - moyenne ${fr(mean)}`} empty="" lines={m.map((x) => `${x.subject} : ${fr(x.mark)} / 20`)} />;
+              })}
               <Block title="Remarques" empty="Aucune remarque." lines={c.notes.map((n) => `${day(n.date)} - ${LABELS[n.category] || n.category} : ${n.content}`)} />
               <Block title="Absences et retards" empty="Aucun." lines={c.attendance.filter((a) => a.status !== "PRESENT").map((a) => `${day(a.date)} - ${a.status === "RETARD" ? "Retard" : "Absent"}`)} />
               <Block title="Suivi du Coran" empty="Rien pour le moment." lines={c.quran.map((q) => `${day(q.date)} - ${q.surah} ${q.verses} : ${q.mention}`)} />

@@ -230,7 +230,7 @@ export default function FinancesModule({
   function handleSelectPaymentType(type: string) {
     let defaultAmt = settings.tranche1Amount;
     if (type === "INSCRIPTION" || type === "REINSCRIPTION") {
-      defaultAmt = settings.registrationFee;
+      defaultAmt = type === "REINSCRIPTION" ? settings.reinscriptionFee : settings.registrationFee;
     } else if (type === "TRANCHE_1") {
       defaultAmt = settings.tranche1Amount;
     } else if (type === "TRANCHE_2") {

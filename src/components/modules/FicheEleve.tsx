@@ -3,11 +3,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { apiFetch } from "@/lib/transport";
 import CodeParent from "./CodeParent";
+import BulletinTab from "./BulletinTab";
 import { CATEGORIES, frDate, generateBilan, NoteRow } from "@/lib/bilan";
 import type { BootstrapPayload, Learner } from "@/lib/types";
 
 const field = "w-full p-2.5 rounded-lg border border-slate-300 text-sm";
-const TABS = ["Infos", "Paiements", "Présences", "Suivi"] as const;
+const TABS = ["Infos", "Paiements", "Présences", "Suivi", "Bulletin"] as const;
 
 export default function FicheEleve({ data, learner: l, notify, onClose, onCoran, actions }: {
   data: BootstrapPayload;
@@ -20,7 +21,7 @@ export default function FicheEleve({ data, learner: l, notify, onClose, onCoran,
   const role = data.user.role;
   const finances = role === "ADMIN" || role === "COMPTABLE";
   const canNote = role === "ADMIN" || role === "SECRETARIAT" || role === "ENSEIGNANT";
-  const tabs = TABS.filter((t) => (t === "Paiements" ? finances : t === "Suivi" ? canNote : true));
+  const tabs = TABS.filter((t) => (t === "Paiements" ? finances : t === "Suivi" || t === "Bulletin" ? canNote : true));
   const [tab, setTab] = useState<(typeof TABS)[number]>("Infos");
   const empty = { date: new Date().toISOString().slice(0, 10), category: "REMARQUE", content: "", visibleToParent: false };
   const [form, setForm] = useState(empty);
@@ -121,6 +122,7 @@ export default function FicheEleve({ data, learner: l, notify, onClose, onCoran,
               </ul>
             </>
           )}
+          {tab === "Bulletin" && <BulletinTab data={data} learner={l} notify={notify} />}
           {tab === "Suivi" && (
             <>
               <div className="space-y-2">

@@ -13,6 +13,7 @@ export interface CenterSettings {
   directorName: string;
   currency: string;
   registrationFee: number;
+  reinscriptionFee: number;
   annualTuitionFee: number;
   tranche1Amount: number;
   tranche2Amount: number;
@@ -405,7 +406,9 @@ export function computeLearnerFinance(
   settings: CenterSettings,
   formation?: Formation
 ): LearnerFinancialSummary {
-  const registrationDue = settings?.registrationFee ?? 5000;
+  const registrationDue = learner.isReinscription
+    ? settings?.reinscriptionFee ?? 5000
+    : settings?.registrationFee ?? 10000;
   const tuitionGross =
     formation?.annualFee ?? settings?.annualTuitionFee ?? 350000;
   const discount = Math.min(tuitionGross, Math.max(0, learner.discountAmount || 0));

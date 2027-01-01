@@ -434,4 +434,14 @@ CREATE TABLE IF NOT EXISTS "parent_accounts" (
   "phone" text NOT NULL UNIQUE,
   "pin_hash" text NOT NULL
 );
+ALTER TABLE "center_settings" ADD COLUMN IF NOT EXISTS "reinscription_fee" integer NOT NULL DEFAULT 5000;
+CREATE TABLE IF NOT EXISTS "bulletin_marks" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "learner_id" integer NOT NULL REFERENCES "learners"("id") ON DELETE CASCADE,
+  "year" text NOT NULL,
+  "period" integer NOT NULL,
+  "subject" text NOT NULL,
+  "mark" real NOT NULL,
+  UNIQUE ("learner_id", "year", "period", "subject")
+);
 COMMIT;

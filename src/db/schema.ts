@@ -1,12 +1,4 @@
-import {
-  pgTable,
-  serial,
-  text,
-  integer,
-  boolean,
-  timestamp,
-  doublePrecision,
-} from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, doublePrecision, real, unique } from "drizzle-orm/pg-core";
 
 // ==========================================
 // 1. PARAMÈTRES GÉNÉRAUX & TARIFAIRES
@@ -26,7 +18,8 @@ export const centerSettings = pgTable("center_settings", {
   directorName: text("director_name").notNull().default(""),
   currency: text("currency").notNull().default("FCFA"),
   // Paramètres tarifaires initiaux exigés (modifiables par l'administrateur)
-  registrationFee: integer("registration_fee").notNull().default(5000),
+  registrationFee: integer("registration_fee").notNull().default(10000),
+  reinscriptionFee: integer("reinscription_fee").notNull().default(5000),
   annualTuitionFee: integer("annual_tuition_fee").notNull().default(350000),
   tranche1Amount: integer("tranche1_amount").notNull().default(120000),
   tranche2Amount: integer("tranche2_amount").notNull().default(120000),
@@ -497,3 +490,12 @@ export const parentAccounts = pgTable("parent_accounts", {
   phone: text("phone").notNull().unique(),
   pinHash: text("pin_hash").notNull(),
 });
+
+export const bulletinMarks = pgTable("bulletin_marks", {
+  id: serial("id").primaryKey(),
+  learnerId: integer("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
+  year: text("year").notNull(),
+  period: integer("period").notNull(),
+  subject: text("subject").notNull(),
+  mark: real("mark").notNull(),
+}, (t) => [unique().on(t.learnerId, t.year, t.period, t.subject)]);

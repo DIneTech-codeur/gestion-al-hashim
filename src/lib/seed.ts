@@ -86,11 +86,11 @@ async function runInitialization(): Promise<void> {
       academicYear: "2025-2026",
       directorName: "Cheikh Ibrahim Al-Hashim",
       currency: "FCFA",
-      registrationFee: 5000,
-      annualTuitionFee: 350000,
-      tranche1Amount: 120000,
-      tranche2Amount: 120000,
-      tranche3Amount: 110000,
+      registrationFee: 10000,
+      annualTuitionFee: 400000,
+      tranche1Amount: 150000,
+      tranche2Amount: 150000,
+      tranche3Amount: 100000,
     });
   }
 
