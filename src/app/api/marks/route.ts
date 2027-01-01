@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   const learnerId = Number(q.get("learnerId"));
 
-  if (learnerId) {
+  {
     const [l] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
     if (!l) return fail("Élève introuvable.", 404);
     if (!access.scope.includes(l)) return fail("Cet élève n'est pas dans vos classes.", 403);
@@ -39,17 +39,6 @@ export async function GET(request: Request) {
     return Response.json({ report, info });
   }
 
-  // Saisie de classe : une évaluation, une matière.
-  const group = await db.select().from(learners).where(and(eq(learners.formationId, Number(q.get("formationId")) || 0), eq(learners.isArchived, false)));
-  const rows = await db.select().from(bulletinNotes).where(and(
-    eq(bulletinNotes.year, access.year), eq(bulletinNotes.period, Number(q.get("period")) || 0),
-    eq(bulletinNotes.kind, q.get("kind") || ""), eq(bulletinNotes.subject, q.get("subject") || ""),
-  ));
-  return Response.json({
-    learners: group.filter((l) => access.scope.includes(l))
-      .map((l) => ({ id: l.id, name: `${l.lastName.toUpperCase()} ${l.firstName}`, mark: rows.find((r) => r.learnerId === l.id)?.mark ?? null }))
-      .sort((a, b) => a.name.localeCompare(b.name, "fr")),
-  });
 }
 
 export async function POST(request: Request) {
@@ -59,7 +48,7 @@ export async function POST(request: Request) {
   const period = Number(body.period);
   if (![1, 2, 3].includes(period)) return fail("Trimestre invalide.");
 
-  // Les deux écrans envoient la même liste : élève, évaluation, matière, note.
+  // La fiche élève envoie une liste : élève, évaluation, matière, note.
   const entries: { learnerId: number; kind: Kind; subject: string; mark: number | null }[] = [];
   for (const e of Array.isArray(body.entries) ? body.entries : []) {
     const mark = parse(e.mark);
