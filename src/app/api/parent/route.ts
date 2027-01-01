@@ -35,7 +35,7 @@ export async function GET() {
         paid: mine.reduce((s, p) => s + p.amount, 0), due: money.remainingDue,
         payments: mine.map((p) => ({ date: p.paymentDate, receipt: p.receiptNumber, amount: p.amount })),
         attendance: att.filter((a) => a.learnerId === c.id).map((a) => ({ date: a.date, status: a.status })),
-        marks: marks.filter((m) => m.learnerId === c.id).map((m) => ({ period: m.period, subject: m.subject, mark: m.mark })),
+        marks: marks.filter((m) => m.learnerId === c.id).map((m) => ({ period: m.period, subject: m.subject, mark: m.mark })).filter((m) => m.period <= 2),
         notes: notes.filter((n) => n.learnerId === c.id).map((n) => ({ date: n.date, category: n.category, content: n.content })),
         quran: quran.filter((q) => q.learnerId === c.id).slice(0, 20).map((q) => ({ date: q.date, surah: q.surah, verses: q.verses, mention: q.mention })),
       };

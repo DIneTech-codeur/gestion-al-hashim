@@ -499,3 +499,18 @@ export const bulletinMarks = pgTable("bulletin_marks", {
   subject: text("subject").notNull(),
   mark: real("mark").notNull(),
 }, (t) => [unique().on(t.learnerId, t.year, t.period, t.subject)]);
+
+export const bulletinInfo = pgTable("bulletin_info", {
+  id: serial("id").primaryKey(),
+  learnerId: integer("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
+  year: text("year").notNull(),
+  period: integer("period").notNull(),
+  arabicName: text("arabic_name").notNull().default(""),
+  memorisation: text("memorisation").notNull().default(""),
+}, (t) => [unique().on(t.learnerId, t.year, t.period)]);
+
+// Cachets et signature : dans la base, jamais dans le code.
+export const seals = pgTable("seals", {
+  key: text("key").primaryKey(), // directeur | centre
+  data: text("data").notNull(),
+});

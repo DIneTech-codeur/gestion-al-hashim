@@ -1,6 +1,7 @@
 "use client";
 
 import ComptesPin from "./ComptesPin";
+import CachetsCentre from "./CachetsCentre";
 import { apiFetch, isStandalone } from "@/lib/transport";
 import { ChangePassword, InitialPassword } from "@/components/ui/AccountPassword";
 
@@ -236,6 +237,7 @@ export default function SecurityUsersModule({
       {tab === "USERS" && (
         <div className="space-y-4">
           <ComptesPin data={data} notify={notify} onRefresh={onRefresh} />
+          <CachetsCentre notify={notify} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {users.map((u) => (
