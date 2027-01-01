@@ -44,7 +44,7 @@ export default function DashboardModule({ data, onNavigate, onOpenLearner }: Das
       .map((a) => a.learnerId)
   ).size;
 
-  const stats: { label: string; value: number }[] = [{ label: "Élèves", value: active.length }];
+  const stats: { label: string; value: number | string }[] = [{ label: "Élèves", value: active.length }];
   if (ACTION_PERMISSIONS.recordAttendance(role)) {
     stats.push({ label: "Présents aujourd’hui", value: presentToday });
   }
@@ -59,6 +59,12 @@ export default function DashboardModule({ data, onNavigate, onOpenLearner }: Das
         ).remainingDue > 0
     ).length;
     stats.push({ label: "Impayés", value: unpaid });
+
+    const month = today.slice(0, 7);
+    const collected = payments
+      .filter((p) => p.paymentDate.startsWith(month))
+      .reduce((sum, p) => sum + p.amount, 0);
+    stats.push({ label: "Encaissé ce mois (FCFA)", value: collected.toLocaleString("fr-FR") });
   }
 
   return (
@@ -108,9 +114,9 @@ export default function DashboardModule({ data, onNavigate, onOpenLearner }: Das
         ))}
       </div>
 
-      <dl className="flex rounded-2xl border border-slate-200 bg-white divide-x divide-slate-200">
+      <dl className="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
         {stats.map((s) => (
-          <div key={s.label} className="flex-1 flex flex-col-reverse p-4 text-center">
+          <div key={s.label} className="flex flex-col-reverse bg-white p-4 text-center">
             <dt className="text-xs text-slate-500">{s.label}</dt>
             <dd className="text-2xl font-extrabold text-slate-900">{s.value}</dd>
           </div>

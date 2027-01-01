@@ -14,6 +14,8 @@ import {
   Megaphone,
   ShieldCheck,
   Settings,
+  ChevronDown,
+  ChevronUp,
   LogOut,
   Menu,
   X,
@@ -244,7 +246,7 @@ export default function AlHashimApp() {
                 onClick={() => setShowSettings((v) => !v)}
                 className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-emerald-100/85 hover:bg-emerald-900/80 cursor-pointer"
               >
-                <Settings className="w-4 h-4 shrink-0 text-amber-400/90" />
+                {settingsOpen ? <ChevronUp className="w-4 h-4 shrink-0 text-amber-400/90" /> : <ChevronDown className="w-4 h-4 shrink-0 text-amber-400/90" />}
                 <span>{settingsOpen ? "Masquer les réglages" : "Réglages"}</span>
               </button>
             )}
