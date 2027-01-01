@@ -469,6 +469,3 @@ CREATE TABLE IF NOT EXISTS "bulletin_notes" (
   "mark" real NOT NULL,
   UNIQUE ("learner_id", "year", "period", "kind", "subject")
 );
-
-ALTER TABLE "formations" ADD COLUMN IF NOT EXISTS "subjects" text NOT NULL DEFAULT '';
-ALTER TABLE "learners" ADD COLUMN IF NOT EXISTS "subjects" text NOT NULL DEFAULT '';
