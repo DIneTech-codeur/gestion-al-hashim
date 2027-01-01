@@ -38,6 +38,7 @@ import BoardingModule from "./modules/BoardingModule";
 import AdministrationModule from "./modules/AdministrationModule";
 import EquipmentModule from "./modules/EquipmentModule";
 import CommunicationModule from "./modules/CommunicationModule";
+import NotesModule from "./modules/NotesModule";
 import SecurityUsersModule from "./modules/SecurityUsersModule";
 
 const NAV_ITEMS: {
@@ -51,6 +52,7 @@ const NAV_ITEMS: {
   { id: "FINANCES", label: "Paiements", icon: Wallet },
   { id: "PERSONNEL", label: "Enseignants & Personnel", icon: Briefcase },
   { id: "PRESENCES", label: "Présences", icon: CheckSquare },
+  { id: "NOTES", label: "Notes", icon: BookOpen },
   { id: "HEBERGEMENT", label: "Hébergement & Repas", icon: Home },
   { id: "ADMINISTRATION", label: "Documents & Certificats", icon: FileCheck2 },
   { id: "EQUIPEMENTS", label: "Équipements & Ateliers", icon: Wrench },
@@ -142,7 +144,7 @@ export default function AlHashimApp() {
   );
 
   // Menu simple : 4 entrées, le reste dans Réglages (administrateur)
-  const MAIN: AppModule[] = ["DASHBOARD", "APPRENANTS", "FINANCES", "PRESENCES"];
+  const MAIN: AppModule[] = ["DASHBOARD", "APPRENANTS", "FINANCES", "PRESENCES", "NOTES"];
   // Rubriques masquées (le code reste, on pourra les réactiver)
   const HIDDEN: AppModule[] = ["HEBERGEMENT", "ADMINISTRATION", "EQUIPEMENTS", "COMMUNICATION"];
   const mainItems = allowedNavItems.filter((i) => MAIN.includes(i.id));
@@ -351,6 +353,7 @@ export default function AlHashimApp() {
               notify={notify}
             />
           )}
+          {activeModule === "NOTES" && <NotesModule data={data} notify={notify} />}
           {activeModule === "PERSONNEL" && (
             <StaffModule
               data={data}

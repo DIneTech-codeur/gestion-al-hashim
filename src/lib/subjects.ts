@@ -21,18 +21,60 @@ export const SUBJECTS = [
 
 export const fr = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 
-// Résultat calculé sur les matières notées : null s'il n'y en a aucune.
-export function summary(rows: { subject: string; mark: number }[]) {
-  const marks = SUBJECTS.flatMap((s) => rows.filter((r) => r.subject === s.name).map((r) => r.mark));
-  if (!marks.length) return null;
-  const total = marks.reduce((a, b) => a + b, 0);
-  const max = marks.length * 20;
-  const percent = (total / max) * 100;
-  const [mention, mentionAr] =
+export const KINDS = ["I1", "I2", "D1", "D2"] as const;
+export type Kind = (typeof KINDS)[number];
+export const KIND_LABELS: Record<Kind, string> = { I1: "Interrogation 1", I2: "Interrogation 2", D1: "Devoir 1", D2: "Devoir 2" };
+
+export type Note = { period: number; kind: string; subject: string; mark: number };
+export type Line = { subject: string; notes: Partial<Record<Kind, number>>; average: number | null };
+export type Rank = { rank: number; of: number; tie: boolean } | null;
+export type Trimester = { lines: Line[]; average: number | null; total: number | null; rank: Rank };
+export type Report = { periods: Record<number, Trimester>; annual: { average: number | null; rank: Rank } };
+
+const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const round = (n: number) => Math.round(n * 100 + 1e-7) / 100;
+
+// Moyenne d'une matière : (moyenne des 2 interrogations + devoir 1 + devoir 2) / 3
+export function subjectAverage(n: Partial<Record<Kind, number>>) {
+  const { I1, I2, D1, D2 } = n;
+  if (I1 === undefined || I2 === undefined || D1 === undefined || D2 === undefined) return null;
+  return round(((I1 + I2) / 2 + D1 + D2) / 3);
+}
+
+// Les matières de l'élève : toutes celles où il a au moins une note dans l'année.
+export function trimester(rows: Note[], period: number): Omit<Trimester, "rank"> {
+  const lines = SUBJECTS.filter((s) => rows.some((r) => r.subject === s.name)).map(({ name: subject }) => {
+    const notes: Line["notes"] = {};
+    for (const r of rows) if (r.subject === subject && r.period === period) notes[r.kind as Kind] = r.mark;
+    return { subject, notes, average: subjectAverage(notes) };
+  });
+  // Tant qu'une note manque : pas de moyenne générale ni de rang.
+  const done = lines.length > 0 && lines.every((l) => l.average !== null);
+  const values = done ? lines.map((l) => l.average as number) : [];
+  return { lines, average: done ? round(mean(values)) : null, total: done ? round(mean(values) * values.length) : null };
+}
+
+export function annualAverage(rows: Note[]) {
+  const v = [1, 2, 3].map((p) => trimester(rows, p).average);
+  return v.every((x) => x !== null) ? round(mean(v as number[])) : null;
+}
+
+// Classement avec ex æquo : 1er, 2e, 2e, 4e.
+export function rankOf(all: (number | null)[], mine: number | null): Rank {
+  if (mine === null) return null;
+  const v = all.filter((x): x is number => x !== null);
+  return { rank: v.filter((x) => x > mine).length + 1, of: v.length, tie: v.filter((x) => x === mine).length > 1 };
+}
+
+export const rankText = (r: Rank) => (r ? `${r.rank}${r.rank === 1 ? "er" : "e"}${r.tie ? " ex æquo" : ""} sur ${r.of}` : "-");
+
+export function mention(average: number) {
+  const percent = average * 5;
+  const [label, ar] =
     percent >= 90 ? ["Excellent", "ممتاز"] :
     percent >= 80 ? ["Très bien", "جيد جدا"] :
     percent >= 70 ? ["Bien", "جيد"] :
     percent >= 60 ? ["Assez bien", "مستحسن"] :
     percent >= 50 ? ["Passable", "مقبول"] : ["Insuffisant", "ضعيف"];
-  return { count: marks.length, total, max, percent, mention, mentionAr, admis: total >= max / 2 };
+  return { percent, label, ar, admis: average >= 10 };
 }

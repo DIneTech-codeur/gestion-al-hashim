@@ -12,7 +12,8 @@ export type AppModule =
   | "EQUIPEMENTS"
   | "COMMUNICATION"
   | "UTILISATEURS"
-  | "PARAMETRES";
+  | "PARAMETRES"
+  | "NOTES";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrateur Principal",
@@ -45,6 +46,7 @@ export const MODULE_PERMISSIONS: Record<AppModule, UserRole[]> = {
   COMMUNICATION: ["ADMIN", "SECRETARIAT", "COMPTABLE", "ENSEIGNANT"],
   UTILISATEURS: ["ADMIN"],
   PARAMETRES: ["ADMIN"],
+  NOTES: ["ADMIN", "SECRETARIAT", "ENSEIGNANT"],
 };
 
 export function canAccessModule(role: UserRole, module: AppModule): boolean {

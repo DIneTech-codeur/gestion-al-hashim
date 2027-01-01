@@ -491,14 +491,15 @@ export const parentAccounts = pgTable("parent_accounts", {
   pinHash: text("pin_hash").notNull(),
 });
 
-export const bulletinMarks = pgTable("bulletin_marks", {
+export const bulletinNotes = pgTable("bulletin_notes", {
   id: serial("id").primaryKey(),
   learnerId: integer("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
   year: text("year").notNull(),
   period: integer("period").notNull(),
+  kind: text("kind").notNull(),
   subject: text("subject").notNull(),
   mark: real("mark").notNull(),
-}, (t) => [unique().on(t.learnerId, t.year, t.period, t.subject)]);
+}, (t) => [unique().on(t.learnerId, t.year, t.period, t.kind, t.subject)]);
 
 export const bulletinInfo = pgTable("bulletin_info", {
   id: serial("id").primaryKey(),

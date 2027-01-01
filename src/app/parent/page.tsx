@@ -1,6 +1,6 @@
 "use client";
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
-import { fr, SUBJECTS, summary } from "@/lib/subjects";
+import { fr, KINDS, mention, rankText, type Report } from "@/lib/subjects";
 
 type Child = {
   id: number; name: string; matricule: string; formation: string; paid: number; due: number;
@@ -8,7 +8,7 @@ type Child = {
   attendance: { date: string; status: string }[];
   notes: { date: string; category: string; content: string }[];
   quran: { date: string; surah: string; verses: string; mention: string }[];
-  marks: { period: number; subject: string; mark: number }[];
+  report: Report;
 };
 
 const TABS = ["Bulletin", "Suivi", "Présences", "Paiements"] as const;
@@ -25,7 +25,7 @@ function ChildView({ c }: { c: Child }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Bulletin");
   const count = (s: string) => c.attendance.filter((a) => a.status === s).length;
   const ratio = c.paid + c.due > 0 ? Math.round((c.paid / (c.paid + c.due)) * 100) : 0;
-  const semesters = [1, 2].map((p) => ({ p, rows: c.marks.filter((m) => m.period === p) })).filter((s) => s.rows.length);
+  const terms = [1, 2, 3].map((p) => ({ p, ...c.report.periods[p] })).filter((t) => t.lines.some((l) => Object.keys(l.notes).length));
   const absences = c.attendance.filter((a) => a.status !== "PRESENT");
 
   return (
@@ -49,30 +49,28 @@ function ChildView({ c }: { c: Child }) {
         ))}
       </nav>
 
-      {tab === "Bulletin" && (semesters.length ? semesters.map(({ p, rows }) => {
-        const r = summary(rows);
+      {tab === "Bulletin" && (terms.length ? terms.map(({ p, lines, average, rank }) => {
+        const r = average === null ? null : mention(average);
         return (
           <Card key={p}>
             <div className="flex justify-between items-center">
-              <h3 className="font-extrabold">Semestre {p}</h3>
+              <h3 className="font-extrabold">Trimestre {p}</h3>
               {r && <span className={`px-3 py-1 rounded-full text-xs font-bold ${r.admis ? "bg-green-100 text-green-800" : "bg-rose-100 text-rose-800"}`}>{r.admis ? "Admis" : "Non admis"}</span>}
             </div>
-            {r ? <p className="my-2"><span className="text-3xl font-extrabold text-[#07163f]">{fr(r.percent)} %</span> <span className="text-sm text-slate-500">{r.mention} - {fr(r.total)}/{r.max}</span></p>
+            {r && average !== null ? <p className="my-2"><span className="text-3xl font-extrabold text-[#07163f]">{fr(average)}/20</span> <span className="text-sm text-slate-500">{r.label} - Rang : {rankText(rank)}</span></p>
               : <p className="my-2 text-sm text-slate-500">Notes en cours de saisie.</p>}
             <ul className="space-y-2">
-              {SUBJECTS.map((s) => {
-                const m = rows.find((x) => x.subject === s.name);
-                return m ? (
-                  <li key={s.name}>
-                    <div className="flex justify-between text-sm"><span>{s.name}</span><b>{fr(m.mark)}/20</b></div>
-                    <div className="h-1.5 rounded-full bg-slate-100"><div className={`h-full rounded-full ${m.mark >= 10 ? "bg-[#0c215c]" : "bg-rose-500"}`} style={{ width: `${m.mark * 5}%` }} /></div>
-                  </li>
-                ) : null;
-              })}
+              {lines.filter((l) => Object.keys(l.notes).length).map((l) => (
+                <li key={l.subject} className="border-t border-slate-100 pt-2">
+                  <div className="flex justify-between text-sm"><span>{l.subject}</span><b>{l.average === null ? "-" : `${fr(l.average)}/20`}</b></div>
+                  <p className="text-xs text-slate-500">{KINDS.filter((k) => l.notes[k] !== undefined).map((k) => `${k} : ${fr(l.notes[k]!)}`).join("  ")}</p>
+                </li>
+              ))}
             </ul>
           </Card>
         );
       }) : <Empty text="Le bulletin n’est pas encore disponible." />)}
+      {tab === "Bulletin" && c.report.annual.average !== null && <Card><p className="font-extrabold">Moyenne annuelle : {fr(c.report.annual.average)}/20</p><p className="text-sm text-slate-500">Rang : {rankText(c.report.annual.rank)}</p></Card>}
 
       {tab === "Suivi" && (
         <>
