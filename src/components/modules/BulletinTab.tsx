@@ -3,10 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/transport";
 import { printBulletin } from "@/lib/bulletin-officiel";
 import { fr, KINDS, mention, rankText, SUBJECTS, type Report } from "@/lib/subjects";
+import SubjectPicker from "./SubjectPicker";
 import type { BootstrapPayload, Learner } from "@/lib/types";
 
 type Info = { period: number; arabicName: string; memorisation: string };
-type Saved = { report: Report; info: Info[] };
+type Saved = { report: Report; info: Info[]; chosen: string[]; custom: boolean };
 const field = "w-full p-2.5 rounded-lg border border-slate-300";
 
 export default function BulletinTab({ data, learner: l, notify }: { data: BootstrapPayload; learner: Learner; notify: (m: string, t?: "success" | "error") => void }) {
@@ -17,6 +18,7 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [extra, setExtra] = useState({ arabicName: "", memorisation: "" });
   const [saving, setSaving] = useState(false);
+  const [picking, setPicking] = useState(false);
 
   const fill = (s: Saved, p: number) => {
     setTyped({});
@@ -68,8 +70,14 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
       <input aria-label="Nom en arabe" dir="rtl" lang="ar" placeholder="الاسم بالعربية" className={field} value={extra.arabicName} onChange={(e) => setExtra({ ...extra, arabicName: e.target.value })} />
       <input aria-label="Niveau de mémorisation" dir="auto" placeholder="Niveau de mémorisation (ex. سورة فصلت)" className={field} value={extra.memorisation} onChange={(e) => setExtra({ ...extra, memorisation: e.target.value })} />
 
+      {(data.user.role === "ADMIN" || data.user.role === "SECRETARIAT") && saved && (
+        <button type="button" disabled={dirty} onClick={() => setPicking(!picking)} className="w-full py-2 rounded-xl border border-slate-300 font-bold disabled:opacity-50 cursor-pointer">Matières de l&apos;élève ({saved.chosen.length}){saved.custom ? " - cas particulier" : ""}</button>
+      )}
+      {picking && saved && <SubjectPicker target={{ learnerId: l.id }} initial={saved.chosen} notify={notify} onDone={() => { setPicking(false); void load(period); }} />}
+      {saved && !saved.chosen.length && <p className="text-sm text-amber-700">Aucune matière : choisissez celles de sa formation dans « Notes ».</p>}
+
       <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
-        {SUBJECTS.map((s) => {
+        {SUBJECTS.filter((s) => saved?.chosen.includes(s.name)).map((s) => {
           const line = t?.lines.find((x) => x.subject === s.name);
           return (
             <div key={s.name} className="px-3 py-2">

@@ -41,9 +41,14 @@ export function subjectAverage(n: Partial<Record<Kind, number>>) {
   return round(((I1 + I2) / 2 + D1 + D2) / 3);
 }
 
-// Les matières de l'élève : toutes celles où il a au moins une note dans l'année.
-export function trimester(rows: Note[], period: number): Omit<Trimester, "rank"> {
-  const lines = SUBJECTS.filter((s) => rows.some((r) => r.subject === s.name)).map(({ name: subject }) => {
+// Les matières sont rangées en texte : "Coran|Français".
+export const parseSubjects = (text: string | null | undefined) => SUBJECTS.map((s) => s.name).filter((n) => (text || "").split("|").includes(n));
+
+// Matières de l'élève : son choix particulier, sinon celles de sa formation.
+export const subjectsOf = (learner: string, formation: string | undefined) => parseSubjects(learner || formation);
+
+export function trimester(rows: Note[], period: number, chosen: string[]): Omit<Trimester, "rank"> {
+  const lines = chosen.map((subject) => {
     const notes: Line["notes"] = {};
     for (const r of rows) if (r.subject === subject && r.period === period) notes[r.kind as Kind] = r.mark;
     return { subject, notes, average: subjectAverage(notes) };
@@ -54,8 +59,8 @@ export function trimester(rows: Note[], period: number): Omit<Trimester, "rank">
   return { lines, average: done ? round(mean(values)) : null, total: done ? round(mean(values) * values.length) : null };
 }
 
-export function annualAverage(rows: Note[]) {
-  const v = [1, 2, 3].map((p) => trimester(rows, p).average);
+export function annualAverage(rows: Note[], chosen: string[]) {
+  const v = [1, 2, 3].map((p) => trimester(rows, p, chosen).average);
   return v.every((x) => x !== null) ? round(mean(v as number[])) : null;
 }
 

@@ -129,6 +129,7 @@ export const auditLogs = pgTable("audit_logs", {
 // 4. FORMATIONS, CLASSES & PROGRAMMES
 // ==========================================
 export const formations = pgTable("formations", {
+  subjects: text("subjects").notNull().default(""),
   id: serial("id").primaryKey(),
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
@@ -175,6 +176,7 @@ export const classGroups = pgTable("class_groups", {
 // 5. APPRENANTS & ÉVALUATIONS
 // ==========================================
 export const learners = pgTable("learners", {
+  subjects: text("subjects").notNull().default(""),
   id: serial("id").primaryKey(),
   matricule: text("matricule").notNull().unique(),
   firstName: text("first_name").notNull(),
