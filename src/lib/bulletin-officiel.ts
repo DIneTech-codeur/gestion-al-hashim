@@ -1,4 +1,4 @@
-import { fr, GROUPS, SUBJECTS, summary } from "./subjects";
+import { fr, SUBJECTS, summary } from "./subjects";
 
 export interface BulletinData {
   year: string; period: number; lastName: string; firstName: string; arabicName: string; memorisation: string;
@@ -14,17 +14,19 @@ export function bulletinHtml(d: BulletinData, origin: string) {
   const r = summary(d.rows);
   const start = Number(d.year.slice(0, 4));
   const hijri = `${start - 578}-${start - 579}`;
-  let i = 0;
-  const lines = GROUPS.map((size, g) => SUBJECTS.slice(i, (i += size)).map((s, j) => {
-    const mark = d.rows.find((x) => x.subject === s.name)?.mark;
-    const last = s.name === "Conduite";
+  const taken = SUBJECTS.filter((s) => d.rows.some((x) => x.subject === s.name));
+  const groups = [...new Set(taken.map((s) => s.group))];
+  const dense = taken.length > 12;
+  const height = dense ? 6.5 : 9.5;
+  const lines = groups.map((group, g) => taken.filter((s) => s.group === group).map((s, j, all) => {
+    const mark = d.rows.find((x) => x.subject === s.name)!.mark;
     const first = g === 0 && j === 0;
     return `<tr>
-${first ? `<td class="obs" rowspan="${SUBJECTS.length + 1}">${observations()}</td>` : ""}
-<td class="n">${mark === undefined ? "" : fr(mark)}</td>
-${last ? `<td class="n" colspan="2">20</td>` : `<td class="n">10</td><td class="n">20</td>`}
+${first ? `<td class="obs" rowspan="${taken.length + 1}">${observations()}</td>` : ""}
+<td class="n">${fr(mark)}</td>
+${s.name === "Conduite" ? `<td class="n" colspan="2">20</td>` : `<td class="n">10</td><td class="n">20</td>`}
 <td class="mat"><b>${s.name}</b>${ar(s.ar)}</td>
-${j === 0 ? `<td class="num" rowspan="${size}">${g + 1}</td>` : ""}
+${j === 0 ? `<td class="num" rowspan="${all.length}">${g + 1}</td>` : ""}
 </tr>`;
   }).join("")).join("");
 
@@ -56,7 +58,7 @@ h3{display:flex;justify-content:center;gap:18mm;text-decoration:underline;font-w
 table{width:100%;border-collapse:collapse;border:2px solid #111;table-layout:fixed}
 th,td{border:1px solid #333;text-align:center;padding:1mm;font-size:10.5pt}
 th{height:15mm}
-td{height:9.5mm}
+td{height:${height}mm}
 .mat{text-align:left;padding-left:2mm}
 .mat span{float:right;padding-right:2mm}
 .n{font-weight:bold}
@@ -66,7 +68,7 @@ td{height:9.5mm}
 footer{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:7mm;text-align:center;font-weight:bold}
 footer img{display:block;margin:1mm auto 0;max-height:42mm;max-width:75mm}
 @media screen{body{background:#ddd}main{background:#fff;padding:8mm;width:206mm}}
-</style></head><body><main>
+</style><style>${dense ? "td{font-size:9.5pt;padding:0 1mm}th{height:12mm}footer{margin-top:4mm}footer img{max-height:32mm}h2,h3,.infos{margin-top:3mm}" : ""}</style></head><body><main>
 <header>
 <div>REPUBLIQUE DU BENIN<br>CENTRE AL HASHIM<br>ATELIER D’APPRENTISSAGE DU QURAN ET DES METIERS “AL HASHIM”</div>
 <div><span class="bsm" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</span><img src="${origin}/logo.jpg" alt=""></div>
@@ -80,7 +82,7 @@ footer img{display:block;margin:1mm auto 0;max-height:42mm;max-width:75mm}
 <colgroup><col style="width:23%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col><col style="width:5%"></colgroup>
 <tr>${head("Observations", "الملاحظات")}${head("Note obtenue", "الدرجة المكتسبة")}${head("Note minimum", "الدرجة الصغرى")}${head("Note maximum", "الدرجة الكبرى")}<th colspan="2">Matières<br>${ar("المواد الدراسية")}</th></tr>
 ${lines}
-<tr><td class="n">${r ? fr(r.total) : ""}</td><td class="n">${SUBJECTS.length * 10}</td><td class="n">${SUBJECTS.length * 20}</td><td class="mat" colspan="2"><b>TOTAL</b>${ar("المجموع")}</td></tr>
+<tr><td class="n">${r ? fr(r.total) : ""}</td><td class="n">${taken.length * 10}</td><td class="n">${taken.length * 20}</td><td class="mat" colspan="2"><b>TOTAL</b>${ar("المجموع")}</td></tr>
 </table>
 <footer>
 <div><u>Le Directeur</u><br>${d.seals.directeur ? `<img src="${d.seals.directeur}" alt="">` : `${ar("المدير")}<br><br><br><br>BABONI Miftar`}</div>

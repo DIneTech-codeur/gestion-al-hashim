@@ -17,8 +17,10 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [extra, setExtra] = useState({ arabicName: "", memorisation: "" });
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const fill = (s: Saved, p: number) => {
+    setConfirming(false);
     setMarks(Object.fromEntries(s.rows.filter((r) => r.period === p).map((r) => [r.subject, String(r.mark)])));
     const info = s.info.find((x) => x.period === p);
     setExtra({
@@ -52,6 +54,13 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
   const rows = (saved?.rows || []).filter((r) => r.period === period);
   const result = summary(rows);
 
+  // On n'imprime que ce qui est enregistré.
+  const dirty = SUBJECTS.some((s) => {
+    const typed = (marks[s.name] || "").trim().replace(",", ".");
+    const stored = rows.find((r) => r.subject === s.name)?.mark;
+    return typed ? Number(typed) !== stored : stored !== undefined;
+  });
+
   function print() {
     const ok = printBulletin({ year: data.settings.academicYear, period, lastName: l.lastName, firstName: l.firstName, ...extra, rows, seals });
     if (!ok) notify("Autorisez les fenêtres pop-up pour imprimer.", "error");
@@ -69,13 +78,22 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
         {SUBJECTS.map((s) => (
           <label key={s.name} className="flex items-center justify-between gap-2 px-3 py-1.5">
             <span>{s.name} <span className="text-slate-400" lang="ar">{s.ar}</span></span>
-            <input inputMode="decimal" placeholder="/20" className="w-16 p-1.5 rounded border border-slate-300 text-center" value={marks[s.name] || ""} onChange={(e) => setMarks({ ...marks, [s.name]: e.target.value })} />
+            <input inputMode="decimal" placeholder="/20" className="w-16 p-1.5 rounded border border-slate-300 text-center" value={marks[s.name] || ""} onChange={(e) => { setConfirming(false); setMarks({ ...marks, [s.name]: e.target.value }); }} />
           </label>
         ))}
       </div>
-      <p className="font-bold">{result ? `${fr(result.total)} / ${result.max} - ${fr(result.percent)} % - ${result.mention}` : "Saisissez les 9 notes puis enregistrez."}</p>
+      <p className="font-bold">{result ? `${fr(result.total)} / ${result.max} - ${fr(result.percent)} % - ${result.mention}` : "Saisissez les notes de l'élève puis enregistrez."}</p>
       <button type="button" disabled={saving || !saved} onClick={() => void save()} className="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-bold disabled:opacity-50 cursor-pointer">Enregistrer</button>
-      <button type="button" disabled={!result} onClick={print} className="w-full py-2.5 rounded-xl border border-slate-300 font-bold disabled:opacity-50 cursor-pointer">Imprimer le bulletin / PDF</button>
+      {confirming && result ? (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
+          <p className="font-bold">{result.count} matière(s) sur ce bulletin. Il n&apos;en manque aucune ?</p>
+          <p>{SUBJECTS.filter((s) => rows.some((r) => r.subject === s.name)).map((s) => s.name).join(", ")}</p>
+          <button type="button" onClick={print} className="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-bold cursor-pointer">Confirmer et imprimer</button>
+        </div>
+      ) : (
+        <button type="button" disabled={!result || dirty} onClick={() => setConfirming(true)} className="w-full py-2.5 rounded-xl border border-slate-300 font-bold disabled:opacity-50 cursor-pointer">Imprimer le bulletin / PDF</button>
+      )}
+      {result && dirty && <p className="text-xs text-rose-700">Enregistrez vos changements avant d&apos;imprimer.</p>}
       {data.user.role !== "ADMIN" && <p className="text-xs text-slate-500">Seul l&apos;administrateur imprime avec signature et cachets.</p>}
     </div>
   );
