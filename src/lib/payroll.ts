@@ -14,7 +14,7 @@ export function monthPay(salary: number, records: DayRecord[], month: string) {
       label = motif ? `Absence justifiée : ${motif}` : "Absence sans motif";
     } else if (r.status === "RETARD") {
       minutes = Math.min(DAY_MIN, Math.max(0, Number(r.punches) || 0));
-      label = `Retard de ${minutes} min`;
+      label = minutes ? `Retard de ${minutes} min` : "Retard (minutes non saisies)";
     } else continue;
     const exact = (salary / 30) * (minutes / DAY_MIN);
     total += exact;
