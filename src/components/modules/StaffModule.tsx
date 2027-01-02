@@ -20,6 +20,7 @@ import { generateCards, CardPerson } from "@/lib/cards";
 import StaffSheet from "./StaffSheet";
 import { firstScan, monthPay } from "@/lib/payroll";
 import QrScanner from "./QrScanner";
+import LeaveModal from "./LeaveModal";
 import { ConfirmDialog, DemoBadge } from "../ui/SharedUi";
 
 interface StaffProps {
@@ -89,6 +90,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
     const j = await res.json();
     return j.message || j.error || "Erreur de scan.";
   };
+  const [leave, setLeave] = useState(false);
   const [sheet, setSheet] = useState<StaffMember | null>(null);
 
   const [saving, setSaving] = useState(false);
@@ -254,6 +256,11 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
           {data.user.role === "ADMIN" && (
             <button type="button" onClick={() => setScanning(true)} className="px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold cursor-pointer">
               Scanner
+            </button>
+          )}
+          {data.user.role === "ADMIN" && (
+            <button type="button" onClick={() => setLeave(true)} className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+              Vacances / Congés
             </button>
           )}
           <button
@@ -425,6 +432,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
       )}
 
       {scanning && <QrScanner onCode={scanCard} onClose={() => { setScanning(false); void onRefresh(); }} />}
+      {leave && <LeaveModal staff={staff} onClose={() => setLeave(false)} onDone={(m) => { setLeave(false); notify(m); void onRefresh(); }} />}
       {sheet && <StaffSheet data={data} member={sheet} onClose={() => setSheet(null)} />}
 
       {tab === "ATTENDANCE" && (

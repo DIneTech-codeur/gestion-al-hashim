@@ -44,6 +44,8 @@ export function monthPay(salary: number, records: DayRecord[], month: string, st
     if (!r) {
       if (!start || date < start || date >= today || new Date(`${date}T12:00:00Z`).getUTCDay() === 5) continue;
       minutes = DAY_MIN; label = "Absence (aucun scan)";
+    } else if (r.status === "VACANCES") {
+      minutes = DAY_MIN; label = "Vacances (non payé)";
     } else if (r.status === "ABSENT") {
       const motif = r.activitySummary?.trim();
       minutes = motif ? 0 : DAY_MIN;
@@ -61,6 +63,8 @@ export function monthPay(salary: number, records: DayRecord[], month: string, st
     total += exact;
     lines.push({ date, label, amount: Math.round(exact) });
   }
-  const deduction = Math.min(salary, Math.round(total));
+  const days = new Date(y, m, 0).getDate();
+  const fullVacation = records.filter((x) => x.date.startsWith(month) && x.status === "VACANCES").length >= days;
+  const deduction = fullVacation ? salary : Math.min(salary, Math.round(total));
   return { deduction, net: salary - deduction, lines };
 }

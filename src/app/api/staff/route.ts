@@ -35,7 +35,7 @@ export async function POST(request: Request) {
         .from(staffAttendance)
         .where(and(eq(staffAttendance.staffId, person.id), eq(staffAttendance.date, date)))
         .limit(1);
-      if (existing && ["ABSENT", "MISSION", "CONGE"].includes(existing.status)) {
+      if (existing && ["ABSENT", "MISSION", "CONGE", "VACANCES", "FERIE"].includes(existing.status)) {
         return Response.json({ message: `${name} est noté ${existing.status} aujourd'hui. Corrigez avec Pointer Présence.` });
       }
 
@@ -62,6 +62,40 @@ export async function POST(request: Request) {
       else await db.insert(staffAttendance).values({ ...values, staffId: person.id, date, isDemo: false });
 
       return Response.json({ message: `${name} : ${slot % 2 ? "sortie" : "arrivée"} à ${time}${late ? ` - retard ${late} min` : ""}` });
+    }
+
+    if (entity === "leave") {
+      const type = String(body.type);
+      const from = Date.parse(`${body.from}T12:00:00Z`);
+      const to = Date.parse(`${body.to}T12:00:00Z`);
+      const count = Math.round((to - from) / 86400_000) + 1;
+      if (!["VACANCES", "CONGE", "FERIE", "ANNULER"].includes(type) || !(count >= 1 && count <= 120)) {
+        return Response.json({ error: "Période invalide (120 jours maximum)." }, { status: 400 });
+      }
+      const people = (await db.select().from(staff)).filter((s) =>
+        Number(body.staffId) ? s.id === Number(body.staffId) : s.status !== "INACTIF"
+      );
+
+      for (const person of people) {
+        const rows = await db.select().from(staffAttendance).where(eq(staffAttendance.staffId, person.id));
+        for (let i = 0; i < count; i++) {
+          const date = new Date(from + i * 86400_000).toISOString().slice(0, 10);
+          const row = rows.find((r) => r.date === date);
+          if (type === "ANNULER") {
+            if (row && ["VACANCES", "CONGE", "FERIE"].includes(row.status)) {
+              await db.delete(staffAttendance).where(eq(staffAttendance.id, row.id));
+            }
+            continue;
+          }
+          // Un jour déjà scanné (travaillé) n'est jamais écrasé.
+          if (row?.arrivalTime?.includes(",")) continue;
+          const values = { status: type, arrivalTime: null, punches: null, activitySummary: null, recordedBy: auth.user.fullName };
+          if (row) await db.update(staffAttendance).set(values).where(eq(staffAttendance.id, row.id));
+          else await db.insert(staffAttendance).values({ ...values, staffId: person.id, date, isDemo: false });
+        }
+      }
+
+      return Response.json({ message: type === "ANNULER" ? "Période annulée." : "Période enregistrée." });
     }
 
     if (entity === "attendance") {
