@@ -22,6 +22,7 @@ export interface CenterSettings {
 }
 
 export interface StaffMember {
+  classIds?: string | null;
   id: number;
   staffCode: string;
   firstName: string;

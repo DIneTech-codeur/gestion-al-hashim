@@ -192,6 +192,7 @@ export async function POST(request: Request) {
         email: body.email ? String(body.email).trim() : null,
         address,
         specialty,
+        classIds: body.classIds ? String(body.classIds) : null,
         qualifications: body.qualifications
           ? String(body.qualifications).trim()
           : null,
@@ -275,6 +276,7 @@ export async function PATCH(request: Request) {
           body.address !== undefined
             ? String(body.address).trim()
             : existing.address,
+        classIds: body.classIds !== undefined ? String(body.classIds || "") : existing.classIds,
         specialty:
           body.specialty !== undefined
             ? String(body.specialty).trim()

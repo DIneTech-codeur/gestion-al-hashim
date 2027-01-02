@@ -31,6 +31,7 @@ export const centerSettings = pgTable("center_settings", {
 // 2. ENSEIGNANTS ET PERSONNEL
 // ==========================================
 export const staff = pgTable("staff", {
+  classIds: text("class_ids"),
   photoDataUrl: text("photo_data_url"),
   id: serial("id").primaryKey(),
   staffCode: text("staff_code").notNull().unique(),

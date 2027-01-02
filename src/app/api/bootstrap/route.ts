@@ -1,5 +1,5 @@
 import { computeLearnerFinance } from "@/lib/types";
-import { teachingScope } from "@/lib/teaching-scope";
+import { teachingScope, extraClassIds } from "@/lib/teaching-scope";
 import { db } from "@/db";
 import {
   administrativeDocuments,
@@ -49,7 +49,7 @@ export async function GET() {
     .from(classGroups)
     .orderBy(desc(classGroups.id));
 
-  const scope = teachingScope(user, allFormations, allClassGroups);
+  const scope = teachingScope(user, allFormations, allClassGroups, user.staffId ? await extraClassIds(user.staffId) : []);
   const visibleCourses = allFormations.filter(f => scope.courseIds.has(f.id));
   const visibleGroups = allClassGroups.filter(c => scope.classIds.has(c.id));
   const rawLearners = await db.select().from(learners).orderBy(desc(learners.id));

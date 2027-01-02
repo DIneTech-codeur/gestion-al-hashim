@@ -16,7 +16,7 @@ export default function StaffSheet({ data, member, onClose }: { data: BootstrapP
   const monthly = records.filter((r) => r.date.startsWith(month));
   const start = firstScan(data.staffAttendance);
   const pay = monthPay(member.salary, records, month, start && member.hireDate > start ? member.hireDate : start);
-  const classes = data.classGroups.filter((c) => c.teacherId === member.id || c.quranTeacherId === member.id);
+  const classes = data.classGroups.filter((c) => c.teacherId === member.id || c.quranTeacherId === member.id || (member.classIds || "").split(",").map(Number).includes(c.id));
   const count = (s: string) => monthly.filter((r) => r.status === s).length;
   const name = `${member.firstName} ${member.lastName}`;
 

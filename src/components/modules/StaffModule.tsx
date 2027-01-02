@@ -21,12 +21,35 @@ import StaffSheet from "./StaffSheet";
 import { firstScan, monthPay } from "@/lib/payroll";
 import QrScanner from "./QrScanner";
 import LeaveModal from "./LeaveModal";
+import { SUBJECTS } from "@/lib/subjects";
 import { ConfirmDialog, DemoBadge } from "../ui/SharedUi";
 
 interface StaffProps {
   data: BootstrapPayload;
   onRefresh: () => Promise<void>;
   notify: (msg: string, type?: "success" | "error") => void;
+}
+
+function Checks({ title, options, value, onChange }: { title: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void }) {
+  const picked = value.split(",").map((x) => x.trim()).filter((x) => options.some((o) => o.value === x));
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="text-xs font-bold text-slate-700 mb-1">{title}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const on = picked.includes(o.value);
+          return (
+            <button key={o.value} type="button" aria-pressed={on}
+              onClick={() => onChange((on ? picked.filter((x) => x !== o.value) : [...picked, o.value]).join(", "))}
+              className={`px-3 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${on ? "bg-emerald-800 text-white border-emerald-800" : "bg-white text-slate-700 border-slate-300"}`}>
+              {o.label}
+            </button>
+          );
+        })}
+        {!options.length && <span className="text-xs text-slate-500">Aucune classe créée.</span>}
+      </div>
+    </fieldset>
+  );
 }
 
 export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
@@ -62,6 +85,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
     email: "",
     address: "Djougou",
     specialty: "",
+    classIds: "",
     qualifications: "",
     hireDate: new Date().toISOString().slice(0, 10),
     salary: 125000,
@@ -115,6 +139,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
       email: "",
       address: "Djougou",
       specialty: "",
+      classIds: "",
       qualifications: "",
       hireDate: new Date().toISOString().slice(0, 10),
       salary: 125000,
@@ -135,6 +160,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
       email: s.email || "",
       address: s.address,
       specialty: s.specialty,
+      classIds: s.classIds || "",
       qualifications: s.qualifications || "",
       hireDate: s.hireDate,
       salary: s.salary,
@@ -314,7 +340,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
                 (f) => f.leadTeacherId === s.id
               );
               const assignedClasses = classGroups.filter(
-                (c) => c.teacherId === s.id || c.quranTeacherId === s.id
+                (c) => c.teacherId === s.id || c.quranTeacherId === s.id || (s.classIds || "").split(",").map(Number).includes(c.id)
               );
               return (
                 <div
@@ -593,19 +619,20 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Spécialités enseignées *
-                  </label>
-                  <input
-                    required
-                    value={form.specialty}
-                    onChange={(e) =>
-                      setForm({ ...form, specialty: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
+                {["ENSEIGNANT", "ENCADREUR_QURAN"].includes(form.staffType) ? (
+                  <>
+                    <Checks title="Matières enseignées *" options={SUBJECTS.map((x) => ({ value: x.name, label: x.name }))}
+                      value={form.specialty} onChange={(specialty) => setForm({ ...form, specialty })} />
+                    <Checks title="Classes" options={classGroups.map((c) => ({ value: String(c.id), label: c.name }))}
+                      value={form.classIds} onChange={(classIds) => setForm({ ...form, classIds })} />
+                  </>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Fonction *</label>
+                    <input required value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Adresse *
