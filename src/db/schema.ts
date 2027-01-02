@@ -60,6 +60,7 @@ export const staffAttendance = pgTable("staff_attendance", {
   status: text("status").notNull().default("PRESENT"), // PRESENT | ABSENT | RETARD | MISSION | CONGE
   arrivalTime: text("arrival_time"),
   activitySummary: text("activity_summary"),
+  punches: text("punches"),
   recordedBy: text("recorded_by"),
   isDemo: boolean("is_demo").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),

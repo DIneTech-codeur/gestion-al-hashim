@@ -48,6 +48,7 @@ export interface StaffAttendanceRecord {
   status: string;
   arrivalTime: string | null;
   activitySummary: string | null;
+  punches?: string | null;
   recordedBy: string | null;
   isDemo: boolean;
 }

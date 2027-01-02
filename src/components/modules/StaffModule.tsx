@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { BootstrapPayload, StaffMember, formatFCFA } from "@/lib/types";
 import { generateCards, CardPerson } from "@/lib/cards";
+import PayrollTab from "./PayrollTab";
 import { ConfirmDialog, DemoBadge } from "../ui/SharedUi";
 
 interface StaffProps {
@@ -44,7 +45,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
   }
 
   const { staff, staffAttendance, formations, classGroups } = data;
-  const [tab, setTab] = useState<"PROFILES" | "ATTENDANCE">("PROFILES");
+  const [tab, setTab] = useState<"PROFILES" | "ATTENDANCE" | "PAIE">("PROFILES");
   const [search, setSearch] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -234,6 +235,17 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
           >
             Présences & Activités ({staffAttendance.length})
           </button>
+          {data.user.role === "ADMIN" && (
+            <button
+              type="button"
+              onClick={() => setTab("PAIE")}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                tab === "PAIE" ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-700"
+              }`}
+            >
+              Paie
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -381,6 +393,8 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
           </div>
         </>
       )}
+
+      {tab === "PAIE" && <PayrollTab data={data} onRefresh={onRefresh} notify={notify} />}
 
       {tab === "ATTENDANCE" && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">

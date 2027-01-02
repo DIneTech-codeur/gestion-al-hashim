@@ -53,6 +53,7 @@ export async function POST(request: Request) {
           .update(staffAttendance)
           .set({
             status,
+            punches: typeof body.punches === "string" ? body.punches : existing.punches,
             arrivalTime: body.arrivalTime
               ? String(body.arrivalTime).trim()
               : existing.arrivalTime,
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
           staffId,
           date,
           status,
+          punches: typeof body.punches === "string" ? body.punches : null,
           arrivalTime: body.arrivalTime ? String(body.arrivalTime).trim() : null,
           activitySummary: body.activitySummary
             ? String(body.activitySummary).trim()
