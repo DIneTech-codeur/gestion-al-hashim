@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { BootstrapPayload, StaffMember, formatFCFA } from "@/lib/types";
 import { generateCards, CardPerson } from "@/lib/cards";
-import PayrollTab from "./PayrollTab";
+import StaffSheet from "./StaffSheet";
+import { monthPay } from "@/lib/payroll";
 import { ConfirmDialog, DemoBadge } from "../ui/SharedUi";
 
 interface StaffProps {
@@ -45,7 +46,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
   }
 
   const { staff, staffAttendance, formations, classGroups } = data;
-  const [tab, setTab] = useState<"PROFILES" | "ATTENDANCE" | "PAIE">("PROFILES");
+  const [tab, setTab] = useState<"PROFILES" | "ATTENDANCE">("PROFILES");
   const [search, setSearch] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -73,7 +74,9 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
     status: "PRESENT",
     arrivalTime: "07:30",
     activitySummary: "",
+    punches: "",
   });
+  const [sheet, setSheet] = useState<StaffMember | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<StaffMember | null>(null);
@@ -235,22 +238,14 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
           >
             Présences & Activités ({staffAttendance.length})
           </button>
-          {data.user.role === "ADMIN" && (
-            <button
-              type="button"
-              onClick={() => setTab("PAIE")}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                tab === "PAIE" ? "bg-emerald-800 text-white" : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              Paie
-            </button>
-          )}
           <button
             type="button"
             onClick={() => {
               setAttForm({
                 ...attForm,
+                status: "PRESENT",
+                activitySummary: "",
+                punches: "",
                 staffId: staff[0]?.id || 0,
               });
               setAttModal(true);
@@ -312,7 +307,9 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
                         </span>
                         <DemoBadge isDemo={s.isDemo} />
                         <h3 className="text-base font-bold text-slate-900 mt-1">
-                          {s.firstName} {s.lastName}
+                          <button type="button" onClick={() => setSheet(s)} className="underline cursor-pointer text-left">
+                            {s.firstName} {s.lastName}
+                          </button>
                         </h3>
                       </div>
                       <div className="flex items-center gap-1">
@@ -394,7 +391,22 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
         </>
       )}
 
-      {tab === "PAIE" && <PayrollTab data={data} onRefresh={onRefresh} notify={notify} />}
+      {tab === "ATTENDANCE" && data.user.role === "ADMIN" && (
+        <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
+          <p className="p-3 text-xs font-bold text-slate-500">Paie du mois en cours (clique sur un nom pour la fiche)</p>
+          {staff.map((s) => {
+            const pay = monthPay(s.salary, staffAttendance.filter((r) => r.staffId === s.id), new Date().toISOString().slice(0, 7));
+            return (
+              <button key={s.id} type="button" onClick={() => setSheet(s)} className="w-full flex flex-wrap justify-between gap-2 p-3 text-sm text-left cursor-pointer hover:bg-slate-50">
+                <span className="font-bold">{s.firstName} {s.lastName}</span>
+                <span>Salaire {formatFCFA(s.salary)} - Retenues {formatFCFA(pay.deduction)} - <b>Net {formatFCFA(pay.net)}</b></span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {sheet && <StaffSheet data={data} member={sheet} onClose={() => setSheet(null)} />}
 
       {tab === "ATTENDANCE" && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -705,13 +717,17 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Heure
+                    {attForm.status === "RETARD" ? "Retard (min)" : "Heure"}
                   </label>
                   <input
-                    type="time"
-                    value={attForm.arrivalTime}
+                    type={attForm.status === "RETARD" ? "number" : "time"}
+                    min={1}
+                    max={510}
+                    required={attForm.status === "RETARD"}
+                    disabled={attForm.status === "ABSENT"}
+                    value={attForm.status === "RETARD" ? attForm.punches : attForm.arrivalTime}
                     onChange={(e) =>
-                      setAttForm({ ...attForm, arrivalTime: e.target.value })
+                      setAttForm({ ...attForm, [attForm.status === "RETARD" ? "punches" : "arrivalTime"]: e.target.value })
                     }
                     className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs"
                   />
@@ -719,7 +735,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Activité réalisée ce jour
+                  {attForm.status === "ABSENT" ? "Motif (vide = un jour retiré)" : "Activité réalisée ce jour"}
                 </label>
                 <textarea
                   rows={2}
@@ -727,7 +743,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
                   onChange={(e) =>
                     setAttForm({ ...attForm, activitySummary: e.target.value })
                   }
-                  placeholder="Cours assurés, ateliers supervisés..."
+                  placeholder={attForm.status === "ABSENT" ? "Maladie, permission..." : "Cours assurés, ateliers supervisés..."}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 />
               </div>

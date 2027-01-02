@@ -57,9 +57,10 @@ export async function POST(request: Request) {
             arrivalTime: body.arrivalTime
               ? String(body.arrivalTime).trim()
               : existing.arrivalTime,
-            activitySummary: body.activitySummary
-              ? String(body.activitySummary).trim()
-              : existing.activitySummary,
+            activitySummary:
+              typeof body.activitySummary === "string"
+                ? body.activitySummary.trim() || null
+                : existing.activitySummary,
             recordedBy: auth.user.fullName,
           })
           .where(eq(staffAttendance.id, existing.id))
