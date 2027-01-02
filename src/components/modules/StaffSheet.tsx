@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { jsPDF } from "jspdf";
 import { X } from "lucide-react";
 import { BootstrapPayload, StaffMember, formatFCFA } from "@/lib/types";
-import { monthPay } from "@/lib/payroll";
+import { firstScan, monthPay } from "@/lib/payroll";
 
 const fr = (date: string) => date.split("-").reverse().join("/");
 const money = (n: number) => formatFCFA(n).replace(/\s/g, " ");
@@ -14,7 +14,8 @@ export default function StaffSheet({ data, member, onClose }: { data: BootstrapP
   const isAdmin = data.user.role === "ADMIN";
   const records = data.staffAttendance.filter((r) => r.staffId === member.id);
   const monthly = records.filter((r) => r.date.startsWith(month));
-  const pay = monthPay(member.salary, records, month);
+  const start = firstScan(data.staffAttendance);
+  const pay = monthPay(member.salary, records, month, start && member.hireDate > start ? member.hireDate : start);
   const classes = data.classGroups.filter((c) => c.teacherId === member.id || c.quranTeacherId === member.id);
   const count = (s: string) => monthly.filter((r) => r.status === s).length;
   const name = `${member.firstName} ${member.lastName}`;

@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { staff, staffAttendance } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
+import { beninNow, scanResult } from "@/lib/payroll";
 import { logAudit, requireApiAuth } from "@/lib/auth";
 
 async function generateStaffCode(year: string): Promise<string> {
@@ -23,6 +24,45 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const entity = String(body.entity || "staff");
+
+    if (entity === "scan") {
+      const [person] = await db.select().from(staff).where(eq(staff.staffCode, String(body.code || ""))).limit(1);
+      if (!person) return Response.json({ error: "Carte inconnue." }, { status: 404 });
+      const name = `${person.firstName} ${person.lastName}`;
+      const { date, time } = beninNow();
+      const [existing] = await db
+        .select()
+        .from(staffAttendance)
+        .where(and(eq(staffAttendance.staffId, person.id), eq(staffAttendance.date, date)))
+        .limit(1);
+      if (existing && ["ABSENT", "MISSION", "CONGE"].includes(existing.status)) {
+        return Response.json({ message: `${name} est noté ${existing.status} aujourd'hui. Corrigez avec Pointer Présence.` });
+      }
+
+      const saved = existing?.arrivalTime || "";
+      const times = saved.includes(",") ? saved.split(",") : [saved, "", "", ""];
+      const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      if (times.some((t) => t && Math.abs(toMin(time) - toMin(t)) < 3)) {
+        return Response.json({ message: `${name} : déjà scanné.` });
+      }
+      // Avant 13h45 : matin. Après : soir.
+      const base = toMin(time) < 825 ? 0 : 2;
+      const slot = !times[base] ? base : !times[base + 1] ? base + 1 : -1;
+      if (slot < 0) return Response.json({ message: `${name} : arrivée et sortie déjà enregistrées.` });
+      times[slot] = time;
+
+      const late = scanResult(times.join(",")).late;
+      const values = {
+        status: late ? "RETARD" : "PRESENT",
+        punches: late ? String(late) : null,
+        arrivalTime: times.join(","),
+        recordedBy: auth.user.fullName,
+      };
+      if (existing) await db.update(staffAttendance).set(values).where(eq(staffAttendance.id, existing.id));
+      else await db.insert(staffAttendance).values({ ...values, staffId: person.id, date, isDemo: false });
+
+      return Response.json({ message: `${name} : ${slot % 2 ? "sortie" : "arrivée"} à ${time}${late ? ` - retard ${late} min` : ""}` });
+    }
 
     if (entity === "attendance") {
       const staffId = Number(body.staffId);

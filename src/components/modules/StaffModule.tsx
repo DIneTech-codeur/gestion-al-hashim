@@ -18,7 +18,8 @@ import {
 import { BootstrapPayload, StaffMember, formatFCFA } from "@/lib/types";
 import { generateCards, CardPerson } from "@/lib/cards";
 import StaffSheet from "./StaffSheet";
-import { monthPay } from "@/lib/payroll";
+import { firstScan, monthPay } from "@/lib/payroll";
+import QrScanner from "./QrScanner";
 import { ConfirmDialog, DemoBadge } from "../ui/SharedUi";
 
 interface StaffProps {
@@ -76,6 +77,18 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
     activitySummary: "",
     punches: "",
   });
+  const [scanning, setScanning] = useState(false);
+  const start = firstScan(staffAttendance);
+
+  const scanCard = async (code: string) => {
+    const res = await apiFetch("/api/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entity: "scan", code }),
+    });
+    const j = await res.json();
+    return j.message || j.error || "Erreur de scan.";
+  };
   const [sheet, setSheet] = useState<StaffMember | null>(null);
 
   const [saving, setSaving] = useState(false);
@@ -238,6 +251,11 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
           >
             Présences & Activités ({staffAttendance.length})
           </button>
+          {data.user.role === "ADMIN" && (
+            <button type="button" onClick={() => setScanning(true)} className="px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+              Scanner
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -395,7 +413,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
         <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
           <p className="p-3 text-xs font-bold text-slate-500">Paie du mois en cours (clique sur un nom pour la fiche)</p>
           {staff.map((s) => {
-            const pay = monthPay(s.salary, staffAttendance.filter((r) => r.staffId === s.id), new Date().toISOString().slice(0, 7));
+            const pay = monthPay(s.salary, staffAttendance.filter((r) => r.staffId === s.id), new Date().toISOString().slice(0, 7), start && s.hireDate > start ? s.hireDate : start);
             return (
               <button key={s.id} type="button" onClick={() => setSheet(s)} className="w-full flex flex-wrap justify-between gap-2 p-3 text-sm text-left cursor-pointer hover:bg-slate-50">
                 <span className="font-bold">{s.firstName} {s.lastName}</span>
@@ -406,6 +424,7 @@ export default function StaffModule({ data, onRefresh, notify }: StaffProps) {
         </div>
       )}
 
+      {scanning && <QrScanner onCode={scanCard} onClose={() => { setScanning(false); void onRefresh(); }} />}
       {sheet && <StaffSheet data={data} member={sheet} onClose={() => setSheet(null)} />}
 
       {tab === "ATTENDANCE" && (
