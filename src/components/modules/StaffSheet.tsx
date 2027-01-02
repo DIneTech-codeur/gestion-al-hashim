@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { jsPDF } from "jspdf";
+import { printPayslip } from "@/lib/payslip";
 import { X } from "lucide-react";
 import { BootstrapPayload, StaffMember, formatFCFA } from "@/lib/types";
 import { firstScan, monthPay } from "@/lib/payroll";
 
 const fr = (date: string) => date.split("-").reverse().join("/");
-const money = (n: number) => formatFCFA(n).replace(/\s/g, " ");
 
 export default function StaffSheet({ data, member, onClose }: { data: BootstrapPayload; member: StaffMember; onClose: () => void }) {
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -20,26 +19,8 @@ export default function StaffSheet({ data, member, onClose }: { data: BootstrapP
   const count = (s: string) => monthly.filter((r) => r.status === s).length;
   const name = `${member.firstName} ${member.lastName}`;
 
-  const print = () => {
-    const doc = new jsPDF();
-    let y = 20;
-    const line = (text: string, size = 11) => {
-      if (y > 280) { doc.addPage(); y = 20; }
-      doc.setFontSize(size);
-      doc.text(text, 15, y);
-      y += size * 0.65;
-    };
-    line("AL-HASHIM - Fiche de paie", 16);
-    line(`Mois : ${month.split("-").reverse().join("/")}`);
-    line(`${name} (${member.staffCode})`);
-    line(`Salaire de base : ${money(member.salary)}`);
-    pay.lines.forEach((l) => line(`${fr(l.date)} - ${l.label.slice(0, 60)} : ${money(l.amount)}`, 10));
-    line(`Total des retenues : ${money(pay.deduction)}`);
-    line(`Net à payer : ${money(pay.net)}`, 14);
-    y += 12;
-    line("Signature de la direction                                Signature de l'agent");
-    doc.save(`paie-${member.staffCode}-${month}.pdf`);
-  };
+  const print = () =>
+    printPayslip({ settings: data.settings, member, month, pay, present: count("PRESENT"), late: count("RETARD"), absent: count("ABSENT") });
 
   const card = "rounded-2xl border border-slate-200 bg-white p-4";
   const title = "text-xs font-bold uppercase tracking-wide text-slate-500 mb-2";

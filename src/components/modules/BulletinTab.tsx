@@ -54,6 +54,9 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
   const report = saved?.report;
   const t = report?.periods[period];
   const dirty = Object.keys(typed).length > 0;
+  const mine = data.user.role === "ENSEIGNANT"
+    ? (data.staff.find((s) => s.id === data.user.staffId)?.specialty || "").split(",").map((x) => x.trim())
+    : null;
 
   function print() {
     if (!report) return;
@@ -71,7 +74,7 @@ export default function BulletinTab({ data, learner: l, notify }: { data: Bootst
       </select>
 
       <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl">
-        {SUBJECTS.map((s) => {
+        {SUBJECTS.filter((s) => !mine || mine.includes(s.name)).map((s) => {
           const line = t?.lines.find((x) => x.subject === s.name);
           const key = `${s.name}|${kind}`;
           return (

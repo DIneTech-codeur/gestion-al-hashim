@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { bulletinInfo, bulletinNotes, centerSettings, learners } from "@/db/schema";
+import { bulletinInfo, bulletinNotes, centerSettings, learners, staff } from "@/db/schema";
 import { logAudit, requireApiAuth } from "@/lib/auth";
 import { reports } from "@/lib/reports";
 import { KINDS, SUBJECTS, type Kind } from "@/lib/subjects";
@@ -62,7 +62,14 @@ export async function POST(request: Request) {
     return fail("Élève introuvable ou hors de vos classes.", 403);
   }
 
+  // Un enseignant ne note que ses matières cochées.
+  let mine: string[] | null = null;
+  if (access.user.role === "ENSEIGNANT") {
+    const [me] = access.user.staffId ? await db.select({ specialty: staff.specialty }).from(staff).where(eq(staff.id, access.user.staffId)) : [];
+    mine = (me?.specialty || "").split(",").map((x) => x.trim());
+  }
   for (const { learnerId, kind, subject, mark } of entries) {
+    if (mine && !mine.includes(subject)) return fail(`Vous n'enseignez pas la matière ${subject}.`, 403);
     const key = { learnerId, year: access.year, period, kind, subject };
     if (mark === null) {
       await db.delete(bulletinNotes).where(and(eq(bulletinNotes.learnerId, learnerId), eq(bulletinNotes.year, access.year), eq(bulletinNotes.period, period), eq(bulletinNotes.kind, kind), eq(bulletinNotes.subject, subject)));
